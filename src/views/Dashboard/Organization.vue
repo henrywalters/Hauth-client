@@ -83,7 +83,7 @@ export default class OrganizationView extends Vue {
     private get organization() {
         this.currentOrg = this.$store.state.organization;
         if (this.currentOrg) {
-            this.currentOrgId = this.currentOrg.id;
+            this.currentOrgId = this.currentOrg.id ?? null;
         }
         console.log(this.currentOrg);
         return this.$store.state.organization;

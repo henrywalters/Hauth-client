@@ -13,7 +13,6 @@
 </template>
 
 <script lang="ts">
-import { AuthService } from '@/services/auth.service';
 import {Vue, Component, Prop} from 'vue-property-decorator';
 import FormField from '@/components/FormField.vue';
 import { HashMap } from '@/services/base.service';

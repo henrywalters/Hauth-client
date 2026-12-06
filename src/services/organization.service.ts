@@ -1,6 +1,5 @@
 import { Organization, OrganizationRequest } from "@/dtos/organization.dto";
 import BaseService, { ApiResponse, HashMap } from "./base.service";
-import * as Cookies from 'js-cookie';
 
 export class OrganizationService extends BaseService<OrganizationRequest, Organization, HashMap<string>> {
     constructor() {
@@ -19,12 +18,11 @@ export class OrganizationService extends BaseService<OrganizationRequest, Organi
     }
 
     public setDefaultOrganization(org: Organization) {
-        Cookies.set('org', org.id as string);
+        localStorage.setItem('hauth-org', org.id as string);
     }
 
     public async getDefaultOrganization(): Promise<ApiResponse<Organization, HashMap<string>>> {
-        const orgId = Cookies.get('org');
-        console.log(orgId);
+        const orgId = localStorage.getItem('hauth-org');
         if (orgId) {
             return await this.getOne(orgId);
         }

@@ -9,13 +9,7 @@
 <script lang="ts">
 import {Vue, Component, Watch} from 'vue-property-decorator';
 import Navbar from '@/components/Navbar.vue';
-import { AuthService } from './services/auth.service';
-import Path from './services/path';
-
-export interface TestPath {
-  id: string;
-  appId: string;
-}
+import { hauth } from './services/hauth';
 
 @Component({
   components: {
@@ -23,33 +17,28 @@ export interface TestPath {
   }
 })
 export default class App extends Vue {
-  private showNavbar = false;
-  private auth!: AuthService;
+  private showNavbar = true;
 
   private initialized = false;
 
   private async created() {
+    if (hauth.isCallback()) {
+      try {
+        const returnTo = await hauth.handleCallback();
+        await this.$router.replace(returnTo === '/' ? {name: 'Dashboard'} : returnTo);
+      } catch (e) {
+        this.$notify({type: 'error', title: 'Sign-in failed', text: (e as Error).message});
+        await this.$router.replace({name: 'Home'});
+      }
+    }
 
-    this.auth = new AuthService();
-    await this.auth.initialize();
-    this.$store.dispatch('fetchUser');
+    hauth.onChange(() => this.$store.dispatch('fetchUser'));
 
-    this.checkIfNavbarHidden();
-    this.$router.afterEach(() => {
-      console.log(this.$route);
-      this.checkIfNavbarHidden();
-    })
+    if (await hauth.getSession()) {
+      await this.$store.dispatch('fetchUser');
+    }
 
     this.initialized = true;
-  }
-
-  private checkIfNavbarHidden() {
-    // @ts-ignore
-    if (['Login', 'Register'].indexOf(this.$route.name) === -1) {
-      this.showNavbar = true;
-    } else {
-      this.showNavbar = false;
-    }
   }
 }
 </script>

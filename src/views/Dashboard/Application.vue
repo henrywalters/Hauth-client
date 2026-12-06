@@ -3,12 +3,30 @@
         <h3 class='subtitle has-text-centered'>{{app.name}}</h3>
         <div class='card'>
             <div class='card-content'>
-                <h4 class='is-size-4 has-text-weight-bold'>HAuth Library server / client connnection details</h4>
-                <h5>Organization ID:</h5>
-                <p>{{$store.state.organization.id}} <a :href="'#' + $store.state.organization.id" @click='copyToClipboard($store.state.organization.id)'><icon icon='copy' /></a></p>
+                <h4 class='is-size-4 has-text-weight-bold'>HAuth Library connection details</h4>
+                <h5>Issuer:</h5>
+                <p>{{issuer}} <a href='#' @click.prevent='copyToClipboard(issuer)'><icon icon='copy' /></a></p>
                 <br />
-                <h5>Application ID:</h5>
-                <p>{{app.id}} <a :href="'#' + app.id" @click='copyToClipboard(app.id)'><icon icon='copy' /></a></p>
+                <h5>Client ID / Application ID:</h5>
+                <p>{{app.id}} <a href='#' @click.prevent='copyToClipboard(app.id)'><icon icon='copy' /></a></p>
+                <br />
+                <h5>Access token audience:</h5>
+                <p>{{audience}} <a href='#' @click.prevent='copyToClipboard(audience)'><icon icon='copy' /></a></p>
+            </div>
+        </div>
+        <div class='card mt-5'>
+            <div class='card-content'>
+                <h4 class='is-size-4 has-text-weight-bold'>Sign-in settings</h4>
+                <p class='mb-4'>HAuth only sends users back to these exact URLs. Put one URL per line. Sign-in is disabled until at least one redirect URL is set.</p>
+                <div class='field'>
+                    <label class='label' for='redirect-uris'>Redirect URLs</label>
+                    <textarea id='redirect-uris' class='textarea' rows='3' v-model='redirectUris' placeholder='https://example.com/callback'></textarea>
+                </div>
+                <div class='field'>
+                    <label class='label' for='post-logout-uris'>Post sign-out URLs</label>
+                    <textarea id='post-logout-uris' class='textarea' rows='2' v-model='postLogoutRedirectUris' placeholder='https://example.com/'></textarea>
+                </div>
+                <button class='button is-info' :class="{'is-loading': saving}" @click='saveSignInSettings'>Save sign-in settings</button>
             </div>
         </div>
         <h-crud-view class='mt-5' :formDef="tokenForm" :tableDef="tokenTable" :getEmpty="getEmptyAppToken" :getRequest="getAppTokenReq" :service="tokenService" />
@@ -26,7 +44,6 @@ import { ApiResponse, HashMap } from '@/services/base.service';
 import { Application, ApplicationRequest } from '@/dtos/application.dto';
 import ClipboardMixin from '@/mixins/clipboard';
 import {AppTokenService} from '@/services/appToken.service';
-import App from '@/App.vue';
 import { AppToken, AppTokenRequest } from '@/dtos/appToken.dto';
 
 @Component({
@@ -42,6 +59,35 @@ export default class ApplicationView extends Mixins(ClipboardMixin) {
     private app!: Application;
 
     private tokenService!: AppTokenService;
+
+    private issuer = process.env.VUE_APP_HAUTH_ISSUER as string;
+    private redirectUris = '';
+    private postLogoutRedirectUris = '';
+    private saving = false;
+
+    private get audience() {
+        return `urn:hauth:app:${this.app.id}`;
+    }
+
+    private lines(text: string) {
+        return text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+    }
+
+    private async saveSignInSettings() {
+        this.saving = true;
+        const res = await this.service.put(this.app.id, {
+            name: this.app.name,
+            redirectUris: this.lines(this.redirectUris),
+            postLogoutRedirectUris: this.lines(this.postLogoutRedirectUris),
+        });
+        this.saving = false;
+        if (res.success) {
+            this.notifySuccess('Sign-in settings saved');
+            await this.loadApp();
+        } else {
+            this.notifyError(typeof res.error === 'string' ? res.error : Object.values(res.error).join(', '));
+        }
+    }
 
     private tokenForm: FormDefinition = {
         label: 'App Token',
@@ -142,6 +188,8 @@ export default class ApplicationView extends Mixins(ClipboardMixin) {
         const res = await this.service.getOne(this.$route.params.appId);
         if (res.success) {
             this.app = res.result;
+            this.redirectUris = (res.result.redirectUris ?? []).join('\n');
+            this.postLogoutRedirectUris = (res.result.postLogoutRedirectUris ?? []).join('\n');
         } else {
             this.$router.back();
         }

@@ -6,12 +6,12 @@
         <h1 class='title'>Hauth</h1>
         <h2 class='subtitle'>A fast and simple authentication and authorization service for businesses</h2>
         <div class='buttons'>
-            <router-link :to="{name: 'Register'}" class='button is-dark is-inverted is-outlined'>
+            <router-link :to="{name: 'Dashboard'}" class='button is-dark is-inverted is-outlined'>
                 <span class='icon'>
                     <icon icon="user-plus" />
                 </span>
                 <span>
-                    Sign up to get started for free
+                    Sign in to get started
                 </span>
             </router-link>
         </div>

@@ -37,9 +37,7 @@ const mutations = <MutationTree<State>> {
 const actions = <ActionTree<State, any>> {
     async fetchUser(store) {
         const res = await (new AuthService()).getSelf();
-        if (res.success) {
-            store.commit('setUser', res.result);
-        }
+        store.commit('setUser', res.success ? res.result : null);
     },
 
     async fetchOrganizations(store) {

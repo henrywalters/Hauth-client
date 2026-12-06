@@ -21,10 +21,6 @@ export default class BaseService<T, R, E> extends Api {
         this.name = name;
     }
 
-    public setBearerToken(token: string) {
-        this.http.defaults.headers.common["Authorization"] = "Bearer " + token;
-    }
-
     private undefinedErrorMessage(method: string): string {
         return `${method} not defined on ${this.name}. You must define this virtual method in that class before using this call.`;
     }

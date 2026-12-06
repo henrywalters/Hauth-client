@@ -42,14 +42,14 @@ export default class Dashboard extends Vue {
 
         if (defaultOrgRes.success) {
             this.$store.commit('setOrganization', defaultOrgRes.result);
-            this.goToOrgPage(defaultOrgRes.result.id);
+            this.goToOrgPage(defaultOrgRes.result.id as string);
         } else {
 
             console.log(orgRes);
             
             if (orgRes.success && orgRes.result.length > 0) {
                 this.orgs.setDefaultOrganization(orgRes.result[0]);
-                this.goToOrgPage(orgRes.result[0].id);
+                this.goToOrgPage(orgRes.result[0].id as string);
             } else {
                 this.goToCreateOrgPage();
             }

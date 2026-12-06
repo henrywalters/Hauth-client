@@ -16,13 +16,13 @@
                 <span class='navbar-item' v-if='user'>
                     Hello {{user.name.split(' ')[0]}}
                 </span>
-                <router-link class='navbar-item' :to="{name: 'Login'}" v-if='!isAuthenticated'>
+                <a href='#' class='navbar-item' v-if='!isAuthenticated' @click.prevent='signin'>
                     Sign in
-                </router-link>
+                </a>
                 <a href='#' class='navbar-item' v-else @click.prevent='signout'>
                     Sign out
                 </a>
-                <a class='navbar-item' href='http://localhost:3000/v1/docs'>Docs</a>
+                <a class='navbar-item' :href='docsUrl'>Docs</a>
             </div>
 
             <div class='navbar-end'>
@@ -59,7 +59,7 @@
 
 <script lang="ts">
 import { User } from '@/dtos/user.dto';
-import { AuthService } from '@/services/auth.service';
+import { hauth } from '@/services/hauth';
 import {Vue, Component} from 'vue-property-decorator'
 
 @Component
@@ -74,10 +74,14 @@ export default class Navbar extends Vue {
         return this.$store.state.user;
     }
 
+    private docsUrl = process.env.VUE_APP_HAUTH_DOCS;
+
+    private async signin() {
+        await hauth.login(this.$route.fullPath);
+    }
+
     private async signout() {
-        (new AuthService()).clearRefreshToken();
-        this.$store.commit('setUser', null);
-        this.$router.replace({name: 'Home'});
+        await hauth.logout();
     }
 }
 </script>

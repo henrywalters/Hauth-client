@@ -1,7 +1,7 @@
 import Vue from 'vue'
 import VueRouter, { RouteConfig } from 'vue-router'
 import Home from '../views/Home.vue'
-import Login from '../views/Login.vue'
+import { hauth } from '../services/hauth'
 
 Vue.use(VueRouter)
 
@@ -12,19 +12,14 @@ const routes: Array<RouteConfig> = [
     component: Home
   },
   {
-    path: '/login',
-    name: 'Login',
-    component: () => import(/* webpackChunkName: 'Login' */ '../views/Login.vue'),
-    props: true,
-  },
-  {
-    path: '/register/:orgId?',
-    name: 'Register',
-    component: () => import(/* webpackChunkName: 'Register' */ '../views/Register.vue')
+    path: '/callback',
+    name: 'Callback',
+    component: Home,
   },
   {
     path: '/dashboard',
     name: 'Dashboard',
+    meta: {requiresAuth: true},
     component: () => import(/* webpackChunkName: 'Dashboard' */ '../views/Dashboard.vue'),
     children: [
       {
@@ -96,6 +91,14 @@ const router = new VueRouter({
   mode: 'history',
   base: process.env.BASE_URL,
   routes
+})
+
+router.beforeEach(async (to, from, next) => {
+  if (to.matched.some(record => record.meta.requiresAuth) && !(await hauth.getSession())) {
+    await hauth.login(to.fullPath);
+    return next(false);
+  }
+  next();
 })
 
 export default router
